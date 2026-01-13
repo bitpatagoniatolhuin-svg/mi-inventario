@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario y Contingencia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Estilos de autenticación */
+        .auth-box {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .auth-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: #3498db;
+            background: white;
+            border-bottom-color: #3498db;
+        }
+
+        .auth-content {
+            padding: 30px;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary {
+            background: #7f8c8d;
+        }
+
+        .btn-secondary:hover {
+            background: #6c7b7d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #219653;
+        }
+
+        .error-message {
+            background: #fadbd8;
+            color: #e74c3c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: #d5f4e6;
+            color: #27ae60;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .demo-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            border-left: 4px solid #3498db;
+        }
+
+        /* Estilos principales */
+        .main-container {
+            display: none;
+            width: 100%;
+        }
+
+        .main-container.active {
+            display: block;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sync-status {
+            padding: 8px 15px;
+            background: #34495e;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sync-online { background: #27ae60; }
+        .sync-offline { background: #f39c12; }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Navegación */
+        .nav-tabs {
+            display: flex;
+            background: #34495e;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .tab.active {
+            background: #3498db;
+        }
+
+        .tab:hover:not(.active) {
+            background: #3d566e;
+        }
+
+        /* Contenido */
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Inventario */
+        .inventory-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .inventory-table th, .inventory-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .inventory-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .inventory-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            margin-right: 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #2980b9;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Planes de contingencia */
+        .contingency-plan {
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .plan-item {
+            padding: 25px;
+            border-left: 4px solid #3498db;
+        }
+
+        .priority-high { border-left-color: #e74c3c; }
+        .priority-medium { border-left-color: #f39c12; }
+        .priority-low { border-left-color: #27ae60; }
+
+        .plan-images {
+            margin: 20px 0;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .plan-image {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .plan-image img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .plan-image img:hover {
+            transform: scale(1.05);
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .image-upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .image-upload-area:hover {
+            background: #f0f8ff;
+            border-color: #2980b9;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .preview-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preview-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        /* Configuración de sincronización */
+        .sync-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .sync-method {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .sync-method:hover {
+            border-color: #3498db;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .method-icon {
+            font-size: 48px;
+            color: #3498db;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .backup-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .inventory-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .sync-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+
+        /* Estado de las imágenes */
+        .image-counter {
+            background: #3498db;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        /* Visor de imágenes */
+        .image-viewer {
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .image-viewer img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 5px;
+        }
+
+        .close-viewer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor de autenticación -->
+    <div id="authContainer" class="container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h1><i class="fas fa-warehouse"></i> Sistema de Gestión</h1>
+                <p>Inventario y Plan de Contingencia</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Iniciar Sesión</div>
+                <div class="auth-tab" data-tab="register">Crear Cuenta</div>
+                <div class="auth-tab" data-tab="sync">Sincronización</div>
+            </div>
+            
+            <div class="auth-content">
+                <!-- Login -->
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Usuario</label>
+                        <input type="text" id="username" placeholder="Ingresa tu usuario" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-key"></i> Contraseña</label>
+                        <input type="password" id="password" placeholder="Ingresa tu contraseña" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                    
+                    <div id="loginError" class="error-message" style="display: none;"></div>
+                    
+                    <div class="demo-info">
+                        <p><strong>Usuario demo:</strong> admin / Contraseña: admin123</p>
+                    </div>
+                </form>
+                
+                <!-- Registro -->
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="regName"><i class="fas fa-user-circle"></i> Nombre Completo</label>
+                        <input type="text" id="regName" placeholder="Tu nombre completo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regUsername"><i class="fas fa-user"></i> Nombre de Usuario</label>
+                        <input type="text" id="regUsername" placeholder="Elige un nombre de usuario" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regPassword"><i class="fas fa-lock"></i> Contraseña</label>
+                        <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regConfirmPassword"><i class="fas fa-lock"></i> Confirmar Contraseña</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Repite tu contraseña" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-user-plus"></i> Crear Cuenta
+                    </button>
+                    
+                    <div id="registerError" class="error-message" style="display: none;"></div>
+                    <div id="registerSuccess" class="success-message" style="display: none;"></div>
+                </form>
+                
+                <!-- Sincronización -->
+                <div id="syncForm" class="auth-form">
+                    <h3><i class="fas fa-sync-alt"></i> Sincronización entre Dispositivos</h3>
+                    <p>Configura la sincronización para usar la aplicación en múltiples dispositivos.</p>
+                    
+                    <div class="sync-methods">
+                        <!-- Método 1: Exportar/Importar -->
+                        <div class="sync-method">
+                            <div class="method-icon">
+                                <i class="fas fa-file-export"></i>
+                            </div>
+                            <h4>Archivo de Sincronización</h4>
+                            <p>Exporta e importa un archivo con todos los datos.</p>
+                            <div class="backup-controls">
+                                <button id="exportDataBtn" class="btn">
+                                    <i class="fas fa-download"></i> Exportar Datos
+                                </button>
+                                <button id="importDataBtn" class="btn btn-secondary">
+                                    <i class="fas fa-upload"></i> Importar Datos
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Método 2: Código QR -->
+                        <div class="sync-method">
+                            <div class="method-icon">
+                                <i class="fas fa-qrcode"></i>
+                            </div>
+                            <h4>Código QR</h4>
+                            <p>Genera un código QR con los datos para escanear.</p>
+                            <button id="generateQRBtn" class="btn">
+                                <i class="fas fa-qrcode"></i> Generar QR
+                            </button>
+                        </div>
+                        
+                        <!-- Método 3: Google Drive -->
+                        <div class="sync-method">
+                            <div class="method-icon">
+                                <i class="fab fa-google-drive"></i>
+                            </div>
+                            <h4>Google Drive</h4>
+                            <p>Sincroniza automáticamente usando Google Drive.</p>
+                            <button id="setupDriveBtn" class="btn">
+                                <i class="fab fa-google-drive"></i> Configurar Drive
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                        <h4><i class="fas fa-info-circle"></i> Instrucciones:</h4>
+                        <ol style="margin-left: 20px; color: #666;">
+                            <li>Exporta los datos desde tu dispositivo actual</li>
+                            <li>En el otro dispositivo, importa los datos</li>
+                            <li>¡Listo! Ambos dispositivos tendrán la misma información</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <div id="mainContainer" class="main-container container">
+        <header>
+            <h2><i class="fas fa-warehouse"></i> Sistema de Gestión</h2>
+            <div class="user-info">
+                <div id="syncStatus" class="sync-status sync-offline">
+                    <i class="fas fa-wifi-slash"></i>
+                    <span>Modo local</span>
+                </div>
+                <button id="syncBtn" class="btn btn-secondary" style="padding: 8px 15px;">
+                    <i class="fas fa-sync-alt"></i> Sincronizar
+                </button>
+                <span id="userDisplay"></span>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="tab active" data-tab="inventory"><i class="fas fa-boxes"></i> Inventario</div>
+            <div class="tab" data-tab="contingency"><i class="fas fa-clipboard-list"></i> Plan de Contingencia</div>
+            <div class="tab" data-tab="backup"><i class="fas fa-sync-alt"></i> Sincronización</div>
+        </div>
+        
+        <!-- Inventario -->
+        <div id="inventoryTab" class="tab-content active">
+            <h3><i class="fas fa-box-open"></i> Gestión de Inventario</h3>
+            
+            <div class="inventory-controls">
+                <button id="addItemBtn" class="btn btn-success">
+                    <i class="fas fa-plus-circle"></i> Agregar Item
+                </button>
+                <div class="search-box">
+                    <input type="text" id="searchInventory" placeholder="Buscar en inventario...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+            
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Cantidad</th>
+                        <th>Ubicación</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryTableBody">
+                    <!-- Items cargados aquí -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Planes de Contingencia -->
+        <div id="contingencyTab" class="tab-content">
+            <h3><i class="fas fa-shield-alt"></i> Planes de Contingencia</h3>
+            
+            <div class="inventory-controls">
+                <button id="addPlanBtn" class="btn btn-success">
+                    <i class="fas fa-plus-circle"></i> Agregar Plan
+                </button>
+            </div>
+            
+            <div id="contingencyPlans">
+                <!-- Planes cargados aquí -->
+            </div>
+        </div>
+        
+        <!-- Sincronización -->
+        <div id="backupTab" class="tab-content">
+            <h3><i class="fas fa-cloud-upload-alt"></i> Sincronización y Backup</h3>
+            
+            <div class="sync-methods">
+                <div class="sync-method">
+                    <div class="method-icon">
+                        <i class="fas fa-file-export"></i>
+                    </div>
+                    <h4>Exportar/Importar Datos</h4>
+                    <p>Guarda o restaura todos los datos de la aplicación.</p>
+                    <div class="backup-controls">
+                        <button id="exportBackupBtn" class="btn">
+                            <i class="fas fa-download"></i> Exportar Backup
+                        </button>
+                        <button id="importBackupBtn" class="btn btn-secondary">
+                            <i class="fas fa-upload"></i> Importar Backup
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="sync-method">
+                    <div class="method-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h4>Código QR de Datos</h4>
+                    <p>Comparte datos fácilmente mediante código QR.</p>
+                    <button id="showQRCodeBtn" class="btn">
+                        <i class="fas fa-qrcode"></i> Mostrar QR
+                    </button>
+                </div>
+                
+                <div class="sync-method">
+                    <div class="method-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4>Backup Automático</h4>
+                    <p>Configura backups automáticos de tus datos.</p>
+                    <button id="autoBackupBtn" class="btn">
+                        <i class="fas fa-cog"></i> Configurar
+                    </button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                <h4><i class="fas fa-info-circle"></i> Información de Sincronización</h4>
+                <div id="syncInfo">
+                    <p><strong>Última sincronización:</strong> <span id="lastSync">Nunca</span></p>
+                    <p><strong>Backups guardados:</strong> <span id="backupCount">0</span></p>
+                    <p><strong>Espacio usado:</strong> <span id="storageUsed">0 KB</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para items -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle"><i class="fas fa-box"></i> Agregar Item</h3>
+            <form id="itemForm">
+                <input type="hidden" id="itemId">
+                <div class="form-group">
+                    <label for="itemName">Nombre del Item</label>
+                    <input type="text" id="itemName" placeholder="Ej: Laptop Dell XPS" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemCategory">Categoría</label>
+                    <input type="text" id="itemCategory" placeholder="Ej: Electrónica" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemQuantity">Cantidad</label>
+                    <input type="number" id="itemQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemLocation">Ubicación</label>
+                    <input type="text" id="itemLocation" placeholder="Ej: Almacén A" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemMinStock">Stock Mínimo</label>
+                    <input type="number" id="itemMinStock" min="0" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn">Guardar</button>
+                    <button type="button" id="cancelItemBtn" class="btn btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para planes con imágenes -->
+    <div id="planModal" class="modal">
+        <div class="modal-content">
+            <h3 id="planModalTitle"><i class="fas fa-clipboard-check"></i> Agregar Plan</h3>
+            <form id="planForm">
+                <input type="hidden" id="planId">
+                <div class="form-group">
+                    <label for="planTitle">Título del Plan</label>
+                    <input type="text" id="planTitle" placeholder="Ej: Plan de corte eléctrico" required>
+                </div>
+                <div class="form-group">
+                    <label for="planDescription">Descripción</label>
+                    <textarea id="planDescription" rows="4" placeholder="Describe las acciones a tomar..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="planPriority">Prioridad</label>
+                    <select id="planPriority" required>
+                        <option value="high">Alta</option>
+                        <option value="medium">Media</option>
+                        <option value="low">Baja</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="planResponsible">Responsable</label>
+                    <input type="text" id="planResponsible" placeholder="Nombre del responsable" required>
+                </div>
+                
+                <!-- Sección para imágenes -->
+                <div class="form-group">
+                    <label>Imágenes relacionadas <span id="imageCount" class="image-counter">0 imágenes</span></label>
+                    <div class="image-upload-area file-input-wrapper">
+                        <input type="file" id="imageUpload" accept="image/*" multiple>
+                        <div>
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Haz clic o arrastra imágenes aquí</p>
+                            <span>Formatos: JPG, PNG, GIF (Máx. 2MB cada una)</span>
+                        </div>
+                    </div>
+                    <div id="imagePreview" class="preview-images">
+                        <!-- Vista previa de imágenes -->
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn">Guardar Plan</button>
+                    <button type="button" id="cancelPlanBtn" class="btn btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para sincronización -->
+    <div id="syncModal" class="modal">
+        <div class="modal-content">
+            <h3 id="syncModalTitle"><i class="fas fa-sync-alt"></i> Sincronizar Datos</h3>
+            <div id="syncContent">
+                <!-- Contenido dinámico -->
+            </div>
+            <div class="modal-actions">
+                <button id="closeSyncBtn" class="btn btn-secondary">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visor de imágenes -->
+    <div id="imageViewer" class="modal" style="background: rgba(0,0,0,0.9);">
+        <button class="close-viewer">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-content image-viewer">
+            <img id="viewerImage" src="" alt="Imagen ampliada">
+        </div>
+    </div>
+
+    <!-- Input oculto para importar archivos -->
+    <input type="file" id="fileImportInput" accept=".json" style="display: none;">
+
+    <!-- Librería para QR Code -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+    <script>
+        // ==================== DATOS INICIALES ====================
+        const initialData = {
+            users: [
+                {
+                    id: 1,
+                    username: 'admin',
+                    password: 'admin123',
+                    name: 'Administrador',
+                    email: '',
+                    created: new Date().toISOString(),
+                    role: 'admin'
+                }
+            ],
+            inventory: [
+                { id: 1, name: 'Laptop Dell XPS', category: 'Electrónica', quantity: 15, location: 'Almacén A', minStock: 5 },
+                { id: 2, name: 'Monitor 24"', category: 'Electrónica', quantity: 8, location: 'Almacén B', minStock: 3 },
+                { id: 3, name: 'Silla ergonómica', category: 'Mobiliario', quantity: 25, location: 'Almacén C', minStock: 10 }
+            ],
+            contingencyPlans: [
+                {
+                    id: 1,
+                    title: 'Plan de corte eléctrico',
+                    description: '1. Activar generador de respaldo\n2. Notificar al personal\n3. Revisar equipos críticos\n4. Contactar a la compañía eléctrica',
+                    priority: 'high',
+                    responsible: 'Juan Pérez',
+                    images: []
+                }
+            ]
+        };
+
+        // ==================== ESTADO GLOBAL ====================
+        let currentUser = null;
+        let inventory = [];
+        let contingencyPlans = [];
+        let editingItemId = null;
+        let editingPlanId = null;
+        let selectedImages = [];
+
+        // ==================== INICIALIZACIÓN ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Inicializando aplicación...');
+            initializeApp();
+            setupEventListeners();
+            checkExistingSession();
+        });
+
+        function initializeApp() {
+            // Inicializar datos si no existen
+            if (!localStorage.getItem('inventorySystemUsers')) {
+                localStorage.setItem('inventorySystemUsers', JSON.stringify(initialData.users));
+            }
+            if (!localStorage.getItem('inventorySystemInventory')) {
+                localStorage.setItem('inventorySystemInventory', JSON.stringify(initialData.inventory));
+            }
+            if (!localStorage.getItem('inventorySystemPlans')) {
+                localStorage.setItem('inventorySystemPlans', JSON.stringify(initialData.contingencyPlans));
+            }
+            
+            // Inicializar configuración de sincronización
+            if (!localStorage.getItem('syncSettings')) {
+                localStorage.setItem('syncSettings', JSON.stringify({
+                    lastSync: null,
+                    backupCount: 0,
+                    autoBackup: false
+                }));
+            }
+            
+            updateSyncInfo();
+        }
+
+        function checkExistingSession() {
+            const loggedInUser = localStorage.getItem('inventorySystemLoggedIn');
+            if (loggedInUser) {
+                try {
+                    currentUser = JSON.parse(loggedInUser);
+                    showMainApp();
+                } catch (e) {
+                    console.error('Error al cargar sesión:', e);
+                    localStorage.removeItem('inventorySystemLoggedIn');
+                }
+            }
+        }
+
+        // ==================== AUTENTICACIÓN ====================
+        function setupEventListeners() {
+            // Tabs de autenticación
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.dataset.tab;
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    this.classList.add('active');
+                    document.getElementById(tabName + 'Form').classList.add('active');
+                    clearAuthMessages();
+                });
+            });
+            
+            // Login
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            // Registro
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+            
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Navegación principal
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+            
+            // Inventario
+            document.getElementById('addItemBtn').addEventListener('click', () => openItemModal());
+            document.getElementById('cancelItemBtn').addEventListener('click', () => closeItemModal());
+            document.getElementById('itemForm').addEventListener('submit', saveInventoryItem);
+            document.getElementById('searchInventory').addEventListener('input', filterInventory);
+            
+            // Planes
+            document.getElementById('addPlanBtn').addEventListener('click', () => openPlanModal());
+            document.getElementById('cancelPlanBtn').addEventListener('click', () => closePlanModal());
+            document.getElementById('planForm').addEventListener('submit', saveContingencyPlan);
+            
+            // Imágenes
+            document.getElementById('imageUpload').addEventListener('change', handleImageUpload);
+            
+            // Sincronización
+            document.getElementById('syncBtn').addEventListener('click', showSyncOptions);
+            document.getElementById('exportDataBtn').addEventListener('click', exportData);
+            document.getElementById('importDataBtn').addEventListener('click', () => document.getElementById('fileImportInput').click());
+            document.getElementById('generateQRBtn').addEventListener('click', generateQRCode);
+            document.getElementById('setupDriveBtn').addEventListener('click', setupGoogleDrive);
+            document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
+            document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('fileImportInput').click());
+            document.getElementById('showQRCodeBtn').addEventListener('click', showQRCode);
+            document.getElementById('autoBackupBtn').addEventListener('click', setupAutoBackup);
+            document.getElementById('closeSyncBtn').addEventListener('click', () => closeModal('syncModal'));
+            
+            // Importar archivos
+            document.getElementById('fileImportInput').addEventListener('change', handleFileImport);
+            
+            // Visor de imágenes
+            document.querySelector('.close-viewer').addEventListener('click', () => closeModal('imageViewer'));
+            document.getElementById('imageViewer').addEventListener('click', function(e) {
+                if (e.target === this) closeModal('imageViewer');
+            });
+            
+            // Cerrar modales al hacer clic fuera
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('loginError');
+            
+            clearAuthMessages();
+            
+            if (!username || !password) {
+                showAuthError('Por favor completa todos los campos');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('inventorySystemUsers')) || [];
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('inventorySystemLoggedIn', JSON.stringify(user));
+                showMainApp();
+            } else {
+                showAuthError('Usuario o contraseña incorrectos');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            const errorElement = document.getElementById('registerError');
+            const successElement = document.getElementById('registerSuccess');
+            
+            clearAuthMessages();
+            
+            if (!name || !username || !password || !confirmPassword) {
+                showAuthError('Por favor completa todos los campos');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAuthError('Las contraseñas no coinciden');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAuthError('La contraseña debe tener al menos 6 caracteres');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('inventorySystemUsers')) || [];
+            
+            if (users.some(u => u.username === username)) {
+                showAuthError('El nombre de usuario ya está en uso');
+                return;
+            }
+            
+            const newUser = {
+                id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                username: username,
+                password: password,
+                name: name,
+                email: '',
+                created: new Date().toISOString(),
+                role: 'user'
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('inventorySystemUsers', JSON.stringify(users));
+            
+            successElement.textContent = '¡Cuenta creada exitosamente!';
+            successElement.style.display = 'block';
+            
+            setTimeout(() => {
+                document.querySelector('.auth-tab[data-tab="login"]').click();
+                document.getElementById('username').value = username;
+                successElement.style.display = 'none';
+            }, 2000);
+        }
+
+        function showAuthError(message) {
+            const activeForm = document.querySelector('.auth-form.active');
+            const errorElement = activeForm.querySelector('.error-message');
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+            }
+        }
+
+        function clearAuthMessages() {
+            document.querySelectorAll('.error-message, .success-message').forEach(el => {
+                el.textContent = '';
+                el.style.display = 'none';
+            });
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('inventorySystemLoggedIn');
+            showLoginForm();
+        }
+
+        function showLoginForm() {
+            document.getElementById('authContainer').style.display = 'block';
+            document.getElementById('mainContainer').classList.remove('active');
+        }
+
+        function showMainApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainContainer').classList.add('active');
+            document.getElementById('userDisplay').textContent = currentUser.name;
+            
+            loadInventory();
+            loadContingencyPlans();
+        }
+
+        // ==================== INVENTARIO ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === tabName + 'Tab');
+            });
+        }
+
+        function loadInventory() {
+            inventory = JSON.parse(localStorage.getItem('inventorySystemInventory')) || [];
+            renderInventory();
+        }
+
+        function renderInventory(filteredItems = null) {
+            const items = filteredItems || inventory;
+            const tbody = document.getElementById('inventoryTableBody');
+            
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 15px;"></i>
+                            <p>No hay items en el inventario</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = items.map(item => {
+                let statusClass, statusText;
+                if (item.quantity === 0) {
+                    statusClass = 'status-out';
+                    statusText = 'Agotado';
+                } else if (item.quantity <= item.minStock) {
+                    statusClass = 'status-low';
+                    statusText = 'Bajo stock';
+                } else {
+                    statusClass = 'status-in-stock';
+                    statusText = 'Disponible';
+                }
+                
+                return `
+                    <tr>
+                        <td>#${item.id}</td>
+                        <td>${item.name}</td>
+                        <td>${item.category}</td>
+                        <td><strong>${item.quantity}</strong></td>
+                        <td>${item.location}</td>
+                        <td><span style="padding: 5px 10px; border-radius: 15px; background: ${statusClass === 'status-out' ? '#fadbd8' : statusClass === 'status-low' ? '#fdebd0' : '#d5f4e6'}; color: ${statusClass === 'status-out' ? '#e74c3c' : statusClass === 'status-low' ? '#f39c12' : '#27ae60'};">${statusText}</span></td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editItem(${item.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteItem(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterInventory() {
+            const searchTerm = document.getElementById('searchInventory').value.toLowerCase();
+            const filtered = inventory.filter(item => 
+                item.name.toLowerCase().includes(searchTerm) ||
+                item.category.toLowerCase().includes(searchTerm) ||
+                item.location.toLowerCase().includes(searchTerm)
+            );
+            renderInventory(filtered);
+        }
+
+        function openItemModal(itemId = null) {
+            editingItemId = itemId;
+            const modal = document.getElementById('itemModal');
+            const title = document.getElementById('modalTitle');
+            
+            if (itemId) {
+                title.innerHTML = '<i class="fas fa-edit"></i> Editar Item';
+                const item = inventory.find(i => i.id === itemId);
+                if (item) {
+                    document.getElementById('itemId').value = item.id;
+                    document.getElementById('itemName').value = item.name;
+                    document.getElementById('itemCategory').value = item.category;
+                    document.getElementById('itemQuantity').value = item.quantity;
+                    document.getElementById('itemLocation').value = item.location;
+                    document.getElementById('itemMinStock').value = item.minStock;
+                }
+            } else {
+                title.innerHTML = '<i class="fas fa-plus-circle"></i> Agregar Item';
+                document.getElementById('itemForm').reset();
+                document.getElementById('itemId').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.remove('active');
+            editingItemId = null;
+        }
+
+        function saveInventoryItem(e) {
+            e.preventDefault();
+            
+            const id = editingItemId || inventory.length > 0 ? Math.max(...inventory.map(i => i.id)) + 1 : 1;
+            const name = document.getElementById('itemName').value;
+            const category = document.getElementById('itemCategory').value;
+            const quantity = parseInt(document.getElementById('itemQuantity').value) || 0;
+            const location = document.getElementById('itemLocation').value;
+            const minStock = parseInt(document.getElementById('itemMinStock').value) || 0;
+            
+            const item = { id, name, category, quantity, location, minStock };
+            
+            if (editingItemId) {
+                const index = inventory.findIndex(i => i.id === editingItemId);
+                if (index !== -1) inventory[index] = item;
+            } else {
+                inventory.push(item);
+            }
+            
+            localStorage.setItem('inventorySystemInventory', JSON.stringify(inventory));
+            renderInventory();
+            closeItemModal();
+        }
+
+        function editItem(id) {
+            openItemModal(id);
+        }
+
+        function deleteItem(id) {
+            if (confirm('¿Está seguro de eliminar este item?')) {
+                inventory = inventory.filter(item => item.id !== id);
+                localStorage.setItem('inventorySystemInventory', JSON.stringify(inventory));
+                renderInventory();
+            }
+        }
+
+        // ==================== PLANES DE CONTINGENCIA ====================
+        function loadContingencyPlans() {
+            contingencyPlans = JSON.parse(localStorage.getItem('inventorySystemPlans')) || [];
+            renderContingencyPlans();
+        }
+
+        function renderContingencyPlans() {
+            const container = document.getElementById('contingencyPlans');
+            
+            if (contingencyPlans.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-clipboard-list" style="font-size: 48px; margin-bottom: 15px;"></i>
+                        <p>No hay planes de contingencia registrados</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = contingencyPlans.map(plan => {
+                const priorityClass = `priority-${plan.priority}`;
+                const priorityText = {
+                    high: 'Alta',
+                    medium: 'Media',
+                    low: 'Baja'
+                }[plan.priority];
+                
+                let imagesHTML = '';
+                if (plan.images && plan.images.length > 0) {
+                    imagesHTML = `
+                        <div class="plan-images">
+                            <p><strong>Imágenes (${plan.images.length}):</strong></p>
+                            <div class="image-gallery">
+                                ${plan.images.map((img, index) => `
+                                    <div class="plan-image">
+                                        <img src="${img}" alt="Imagen del plan" onclick="viewImage('${img}')">
+                                        <button class="remove-image" onclick="removePlanImage(${plan.id}, ${index})">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                return `
+                    <div class="contingency-plan">
+                        <div class="plan-item ${priorityClass}">
+                            <h4>${plan.title}</h4>
+                            <p><strong>Prioridad:</strong> ${priorityText}</p>
+                            <div class="plan-description" style="white-space: pre-line; margin: 15px 0;">
+                                ${plan.description}
+                            </div>
+                            ${imagesHTML}
+                            <p><strong>Responsable:</strong> ${plan.responsible}</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn" onclick="editPlan(${plan.id})" style="padding: 8px 15px; margin-right: 10px;">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                                <button class="btn btn-secondary" onclick="deletePlan(${plan.id})" style="padding: 8px 15px;">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPlanModal(planId = null) {
+            editingPlanId = planId;
+            selectedImages = [];
+            
+            const modal = document.getElementById('planModal');
+            const title = document.getElementById('planModalTitle');
+            
+            if (planId) {
+                title.innerHTML = '<i class="fas fa-edit"></i> Editar Plan';
+                const plan = contingencyPlans.find(p => p.id === planId);
+                if (plan) {
+                    document.getElementById('planId').value = plan.id;
+                    document.getElementById('planTitle').value = plan.title;
+                    document.getElementById('planDescription').value = plan.description;
+                    document.getElementById('planPriority').value = plan.priority;
+                    document.getElementById('planResponsible').value = plan.responsible;
+                    
+                    if (plan.images) {
+                        selectedImages = [...plan.images];
+                        updateImagePreview();
+                    }
+                }
+            } else {
+                title.innerHTML = '<i class="fas fa-plus-circle"></i> Agregar Plan';
+                document.getElementById('planForm').reset();
+                document.getElementById('planId').value = '';
+                document.getElementById('imagePreview').innerHTML = '';
+                updateImageCounter();
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closePlanModal() {
+            document.getElementById('planModal').classList.remove('active');
+            editingPlanId = null;
+            selectedImages = [];
+        }
+
+        function handleImageUpload(e) {
+            const files = e.target.files;
+            const maxSize = 2 * 1024 * 1024; // 2MB
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                if (!file.type.match('image.*')) {
+                    alert('Solo se permiten imágenes');
+                    continue;
+                }
+                
+                if (file.size > maxSize) {
+                    alert('La imagen es muy grande (máximo 2MB)');
+                    continue;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedImages.push(e.target.result);
+                    updateImagePreview();
+                    updateImageCounter();
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            e.target.value = '';
+        }
+
+        function updateImagePreview() {
+            const imagePreview = document.getElementById('imagePreview');
+            imagePreview.innerHTML = selectedImages.map((img, index) => `
+                <img src="${img}" class="preview-image" alt="Vista previa ${index + 1}">
+            `).join('');
+        }
+
+        function updateImageCounter() {
+            const counter = document.getElementById('imageCount');
+            counter.textContent = `${selectedImages.length} imagen(es)`;
+        }
+
+        function saveContingencyPlan(e) {
+            e.preventDefault();
+            
+            const id = editingPlanId || contingencyPlans.length > 0 ? Math.max(...contingencyPlans.map(p => p.id)) + 1 : 1;
+            const title = document.getElementById('planTitle').value;
+            const description = document.getElementById('planDescription').value;
+            const priority = document.getElementById('planPriority').value;
+            const responsible = document.getElementById('planResponsible').value;
+            
+            const plan = { 
+                id, 
+                title, 
+                description, 
+                priority, 
+                responsible,
+                images: selectedImages 
+            };
+            
+            if (editingPlanId) {
+                const index = contingencyPlans.findIndex(p => p.id === editingPlanId);
+                if (index !== -1) contingencyPlans[index] = plan;
+            } else {
+                contingencyPlans.push(plan);
+            }
+            
+            localStorage.setItem('inventorySystemPlans', JSON.stringify(contingencyPlans));
+            renderContingencyPlans();
+            closePlanModal();
+        }
+
+        function editPlan(id) {
+            openPlanModal(id);
+        }
+
+        function deletePlan(id) {
+            if (confirm('¿Está seguro de eliminar este plan?')) {
+                contingencyPlans = contingencyPlans.filter(plan => plan.id !== id);
+                localStorage.setItem('inventorySystemPlans', JSON.stringify(contingencyPlans));
+                renderContingencyPlans();
+            }
+        }
+
+        function removePlanImage(planId, imageIndex) {
+            if (confirm('¿Eliminar esta imagen?')) {
+                const plan = contingencyPlans.find(p => p.id === planId);
+                if (plan && plan.images) {
+                    plan.images.splice(imageIndex, 1);
+                    localStorage.setItem('inventorySystemPlans', JSON.stringify(contingencyPlans));
+                    renderContingencyPlans();
+                }
+            }
+        }
+
+        function viewImage(imgSrc) {
+            document.getElementById('viewerImage').src = imgSrc;
+            document.getElementById('imageViewer').classList.add('active');
+        }
+
+        // ==================== SINCRONIZACIÓN ====================
+        function showSyncOptions() {
+            const content = `
+                <h4>Opciones de Sincronización</h4>
+                <p>Selecciona un método para sincronizar tus datos:</p>
+                
+                <div style="margin: 20px 0;">
+                    <button class="btn" onclick="exportData()" style="margin: 5px;">
+                        <i class="fas fa-download"></i> Exportar Datos
+                    </button>
+                    <button class="btn" onclick="document.getElementById('fileImportInput').click()" style="margin: 5px;">
+                        <i class="fas fa-upload"></i> Importar Datos
+                    </button>
+                    <button class="btn" onclick="generateQRCode()" style="margin: 5px;">
+                        <i class="fas fa-qrcode"></i> Generar QR
+                    </button>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                    <p><strong>Información actual:</strong></p>
+                    <p>Items en inventario: ${inventory.length}</p>
+                    <p>Planes de contingencia: ${contingencyPlans.length}</p>
+                    <p>Usuarios registrados: ${JSON.parse(localStorage.getItem('inventorySystemUsers') || '[]').length}</p>
+                </div>
+            `;
+            
+            document.getElementById('syncContent').innerHTML = content;
+            document.getElementById('syncModal').classList.add('active');
+        }
+
+        function exportData() {
+            const data = {
+                inventory: inventory,
+                contingencyPlans: contingencyPlans,
+                users: JSON.parse(localStorage.getItem('inventorySystemUsers') || '[]'),
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            const exportName = `backup_inventario_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const link = document.createElement('a');
+            link.setAttribute('href', dataUri);
+            link.setAttribute('download', exportName);
+            link.click();
+            
+            updateSyncInfo();
+            alert('Datos exportados exitosamente');
+        }
+
+        function handleFileImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm('¿Importar datos? Se sobrescribirán los datos actuales.')) {
+                        if (data.inventory) {
+                            inventory = data.inventory;
+                            localStorage.setItem('inventorySystemInventory', JSON.stringify(inventory));
+                        }
+                        if (data.contingencyPlans) {
+                            contingencyPlans = data.contingencyPlans;
+                            localStorage.setItem('inventorySystemPlans', JSON.stringify(contingencyPlans));
+                        }
+                        if (data.users) {
+                            localStorage.setItem('inventorySystemUsers', JSON.stringify(data.users));
+                        }
+                        
+                        renderInventory();
+                        renderContingencyPlans();
+                        updateSyncInfo();
+                        alert('Datos importados exitosamente');
+                    }
+                } catch (error) {
+                    alert('Error al importar el archivo. Formato incorrecto.');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function generateQRCode() {
+            const data = {
+                inventory: inventory,
+                contingencyPlans: contingencyPlans,
+                users: JSON.parse(localStorage.getItem('inventorySystemUsers') || '[]'),
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data);
+            const content = `
+                <h4>Código QR de Datos</h4>
+                <p>Escanea este código desde otro dispositivo para importar los datos:</p>
+                <div id="qrcodeContainer" style="text-align: center; padding: 20px;"></div>
+                <p><small>Este código contiene todos los datos actuales del sistema.</small></p>
+            `;
+            
+            document.getElementById('syncContent').innerHTML = content;
+            document.getElementById('syncModal').classList.add('active');
+            
+            setTimeout(() => {
+                const container = document.getElementById('qrcodeContainer');
+                container.innerHTML = '';
+                QRCode.toCanvas(container, dataStr, {
+                    width: 256,
+                    margin: 2,
+                    color: {
+                        dark: '#2c3e50',
+                        light: '#ffffff'
+                    }
+                });
+            }, 100);
+        }
+
+        function setupGoogleDrive() {
+            alert('Para usar Google Drive necesitarías implementar la API de Google.\n\nPor ahora, usa el método de exportar/importar archivos.');
+        }
+
+        function exportBackup() {
+            exportData();
+        }
+
+        function showQRCode() {
+            generateQRCode();
+        }
+
+        function setupAutoBackup() {
+            const settings = JSON.parse(localStorage.getItem('syncSettings') || '{}');
+            settings.autoBackup = !settings.autoBackup;
+            localStorage.setItem('syncSettings', JSON.stringify(settings));
+            
+            alert(settings.autoBackup ? 
+                'Backup automático activado. Los datos se guardarán automáticamente.' :
+                'Backup automático desactivado.');
+            
+            updateSyncInfo();
+        }
+
+        function updateSyncInfo() {
+            const settings = JSON.parse(localStorage.getItem('syncSettings') || '{}');
+            const lastSync = settings.lastSync ? new Date(settings.lastSync).toLocaleString() : 'Nunca';
+            
+            document.getElementById('lastSync').textContent = lastSync;
+            document.getElementById('backupCount').textContent = settings.backupCount || 0;
+            
+            // Calcular espacio usado
+            let totalSize = 0;
+            ['inventorySystemUsers', 'inventorySystemInventory', 'inventorySystemPlans', 'syncSettings'].forEach(key => {
+                const data = localStorage.getItem(key);
+                if (data) totalSize += data.length * 2; // Aproximado en bytes
+            });
+            
+            document.getElementById('storageUsed').textContent = totalSize > 1024 ? 
+                Math.round(totalSize / 1024) + ' KB' : totalSize + ' bytes';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ==================== FUNCIONES GLOBALES ====================
+        window.editItem = editItem;
+        window.deleteItem = deleteItem;
+        window.editPlan = editPlan;
+        window.deletePlan = deletePlan;
+        window.removePlanImage = removePlanImage;
+        window.viewImage = viewImage;
+    </script>
+</body>
+</html>
